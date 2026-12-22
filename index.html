@@ -3,405 +3,546 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lunch Box on Swiggy – Concept Prototype</title>
+<title>Lunch Box on Swiggy – Prototype v3</title>
 <style>
-  :root{--or:#FC8019;--or2:#FFF1E6;--ink:#282C3F;--mut:#7E808C;--line:#ECEDEF;--gr:#1BA672;--grl:#E8F7F0;--bg:#F4F5F7}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#EEF0F3;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 12px}
-  .top{text-align:center;margin-bottom:16px}
-  .top h1{font-size:20px;font-weight:800}
-  .top p{font-size:12px;color:var(--mut);margin-top:4px}
-  .toggle{display:inline-flex;background:#fff;border-radius:999px;padding:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .toggle button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer}
-  .toggle button.on{background:var(--ink);color:#fff}
-  .wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
-  .phone{width:360px;height:740px;background:#fff;border-radius:40px;border:10px solid #1d1d22;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.18);display:flex;flex-direction:column}
-  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:700;flex-shrink:0}
-  .screen{flex:1;overflow-y:auto;position:relative;background:var(--bg)}
-  .screen::-webkit-scrollbar{display:none}
-  .side{width:260px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px}
-  .side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:10px}
-  .side ol{list-style:none}
-  .side li{padding:7px 10px;border-radius:8px;color:var(--mut);display:flex;gap:8px;align-items:center;cursor:pointer}
-  .side li .d{width:8px;height:8px;border-radius:50%;background:#D4D5D9;flex-shrink:0}
-  .side li.done{color:var(--ink)} .side li.done .d{background:var(--gr)}
-  .side li.cur{background:var(--or2);color:var(--or);font-weight:700} .side li.cur .d{background:var(--or)}
-  .note{font-size:11px;color:var(--mut);margin-top:14px;line-height:1.5}
-
-  /* app components */
-  .hdr{background:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  .hdr .back{font-size:20px;cursor:pointer;width:24px}
-  .hdr .t{font-weight:800;font-size:16px}
-  .hdr .s{font-size:11px;color:var(--mut)}
-  .pad{padding:16px}
-  .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .btn{display:block;width:100%;border:0;background:var(--or);color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:12px;cursor:pointer;text-align:center}
-  .btn.ghost{background:#fff;color:var(--or);border:1.5px solid var(--or)}
-  .btn.green{background:var(--gr)}
-  .btn:disabled{background:#D4D5D9;cursor:not-allowed}
-  .foot{position:sticky;bottom:0;background:#fff;padding:12px 16px;border-top:1px solid var(--line)}
-  .lbl{font-size:12px;color:var(--mut);font-weight:600;margin:12px 0 6px}
-  .in{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:14px;font-family:inherit;background:#fff}
-  .in:focus{outline:none;border-color:var(--or)}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .mut{color:var(--mut);font-size:12px}
-  .tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--grl);color:var(--gr)}
-  .tag.or{background:var(--or2);color:var(--or)}
-  .chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;cursor:pointer;text-align:center;flex:1}
-  .chip.on{border-color:var(--or);background:var(--or2)}
-  .chip b{display:block;font-size:16px}
-  .chip span{font-size:11px;color:var(--gr);font-weight:700}
-  .meal{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;align-items:center}
-  .meal .img{width:84px;height:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0}
-  .meal h4{font-size:14px}
-  .add{border:1.5px solid var(--line);background:#fff;color:var(--gr);font-weight:800;padding:6px 18px;border-radius:8px;cursor:pointer;font-size:13px}
-  .add.on{background:var(--gr);color:#fff;border-color:var(--gr)}
-  .steps{position:relative;padding-left:26px}
-  .step{position:relative;padding-bottom:18px}
-  .step:before{content:"";position:absolute;left:-19px;top:16px;bottom:-2px;width:2px;background:var(--line)}
-  .step:last-child:before{display:none}
-  .step .dot{position:absolute;left:-26px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #D4D5D9}
-  .step.done .dot{background:var(--gr);border-color:var(--gr)}
-  .step.done:before{background:var(--gr)}
-  .step.cur .dot{border-color:var(--or);box-shadow:0 0 0 4px var(--or2)}
-  .step h5{font-size:14px}
-  .step.pend h5{color:var(--mut)}
-  .toast{position:absolute;left:16px;right:16px;top:12px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600;z-index:20;animation:pop .3s}
-  @keyframes pop{from{transform:translateY(-10px);opacity:0}}
-  .stars span{font-size:30px;cursor:pointer;color:#D4D5D9}
-  .stars span.on{color:#F5A623}
-  .tabbar{position:sticky;bottom:0;background:#fff;display:flex;border-top:1px solid var(--line)}
-  .tabbar div{flex:1;text-align:center;padding:8px 0;font-size:10px;color:var(--mut);font-weight:700}
-  .tabbar div.on{color:var(--or)}
-  .tabbar i{display:block;font-style:normal;font-size:18px}
-  .cat{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 12px}
-  .cat div{text-align:center;font-size:11px;font-weight:600;flex-shrink:0}
-  .cat i{display:flex;width:56px;height:56px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:26px;font-style:normal;margin-bottom:4px}
-  .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
-  .stepper button{border:0;background:#fff;width:34px;height:34px;font-size:18px;color:var(--or);font-weight:800;cursor:pointer}
-  .stepper b{width:36px;text-align:center}
-  .seg{display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:12px}
-  .seg div{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
-  .seg div.on{background:var(--or2);color:var(--or)}
-  .big{font-size:28px;font-weight:800}
-  .hr{height:1px;background:var(--line);margin:10px 0}
+:root{--or:#FC8019;--ord:#C85A0C;--orl:#FFF1E6;--ink:#1F2230;--mut:#6B6E7B;--line:#ECEDEF;--gr:#13855B;--grl:#E3F5EC;--bg:#F4F5F7;--red:#D63B3B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#ECEEF2;color:var(--ink);min-height:100vh;padding:20px 12px}
+.top{text-align:center;margin-bottom:14px}
+.top h1{font-size:20px;font-weight:800}
+.top p{font-size:12px;color:var(--mut);margin-top:4px}
+.toggle{display:inline-flex;background:#fff;border-radius:999px;padding:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);flex-wrap:wrap;justify-content:center}
+.toggle button{border:0;background:none;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer}
+.toggle button.on{background:var(--ink);color:#fff}
+.wrap{display:flex;gap:20px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.phone{width:360px;height:740px;background:#fff;border-radius:40px;border:10px solid #1d1d22;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.18);display:flex;flex-direction:column;flex-shrink:0}
+.status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:700;flex-shrink:0}
+.screen{flex:1;overflow-y:auto;position:relative;background:var(--bg)}
+.screen::-webkit-scrollbar{display:none}
+.ops{width:860px;max-width:100%;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);overflow:hidden}
+.side{width:340px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+.flow{list-style:none}
+.flow li{padding:6px 10px;border-radius:8px;color:var(--mut);display:flex;gap:8px;align-items:center;cursor:pointer}
+.flow li .d{width:8px;height:8px;border-radius:50%;background:#D4D5D9;flex-shrink:0}
+.flow li.done{color:var(--ink)} .flow li.done .d{background:var(--gr)}
+.flow li.cur{background:var(--orl);color:var(--ord);font-weight:700} .flow li.cur .d{background:var(--or)}
+.flow li small{margin-left:auto;font-size:10px;font-weight:700;color:var(--ord);background:var(--orl);padding:1px 6px;border-radius:6px}
+.log{background:#15171F;border-radius:16px;padding:12px;color:#C9D1D9;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:360px;overflow-y:auto}
+.log .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:-apple-system,Segoe UI,sans-serif}
+.log .hd b{color:#fff;font-size:12px}
+.mode{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#3A2A12;color:#FFB070}
+.log .e{border-top:1px solid #262A36;padding:6px 0}
+.log .rq{color:#7EC8FF} .log .rs{color:#8BE28B} .log .mt{color:#6E7681}
+.log .empty{color:#6E7681;font-family:-apple-system,Segoe UI,sans-serif}
+/* app */
+.hdr{background:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hdr .back{font-size:20px;cursor:pointer;width:24px}
+.hdr .t{font-weight:800;font-size:16px}
+.hdr .s{font-size:11px;color:var(--mut)}
+.hdr.dk{background:var(--ink);color:#fff;border:0} .hdr.dk .s{color:#bbb}
+.pad{padding:16px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.btn{display:block;width:100%;border:0;background:var(--or);color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:12px;cursor:pointer;text-align:center}
+.btn.ghost{background:#fff;color:var(--ord);border:1.5px solid var(--or)}
+.btn.green{background:var(--gr)} .btn.dark{background:var(--ink)}
+.btn:disabled{background:#D4D5D9;cursor:not-allowed}
+.btn.sm{width:auto;display:inline-block;padding:9px 14px;font-size:13px}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px;border-top:1px solid var(--line)}
+.lbl{font-size:12px;color:var(--mut);font-weight:600;margin:12px 0 6px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:14px;font-family:inherit;background:#fff}
+.in:focus{outline:none;border-color:var(--or)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mut{color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--grl);color:var(--gr);margin-right:4px}
+.tag.or{background:var(--orl);color:var(--ord)} .tag.gy{background:#F0F1F3;color:var(--mut)}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;cursor:pointer;text-align:center;flex:1}
+.chip.on{border-color:var(--or);background:var(--orl)}
+.chip b{display:block;font-size:14px}
+.chip span{font-size:11px;color:var(--gr);font-weight:700}
+.meal{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px}
+.meal .img{width:78px;height:78px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0}
+.meal h4{font-size:14px}
+.add{border:1.5px solid var(--line);background:#fff;color:var(--gr);font-weight:800;padding:6px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+.add.on{background:var(--gr);color:#fff;border-color:var(--gr)}
+.lnk{color:var(--ord);font-weight:700;font-size:12px;cursor:pointer}
+.steps{position:relative;padding-left:26px}
+.step{position:relative;padding-bottom:16px}
+.step:before{content:"";position:absolute;left:-19px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.step:last-child:before{display:none}
+.step .dot{position:absolute;left:-26px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #D4D5D9}
+.step.done .dot{background:var(--gr);border-color:var(--gr)} .step.done:before{background:var(--gr)}
+.step.cur .dot{border-color:var(--or);box-shadow:0 0 0 4px var(--orl)}
+.step h5{font-size:14px} .step.pend h5{color:var(--mut)}
+.toast{position:absolute;left:16px;right:16px;top:12px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600;z-index:20;animation:pop .3s}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+.stars span{font-size:30px;cursor:pointer;color:#D4D5D9} .stars span.on{color:#F5A623}
+.tabbar{position:sticky;bottom:0;background:#fff;display:flex;border-top:1px solid var(--line)}
+.tabbar div{flex:1;text-align:center;padding:8px 0;font-size:10px;color:var(--mut);font-weight:700}
+.tabbar div.on{color:var(--or)} .tabbar i{display:block;font-style:normal;font-size:18px}
+.cat{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 12px}
+.cat div{text-align:center;font-size:11px;font-weight:600;flex-shrink:0}
+.cat i{display:flex;width:56px;height:56px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:26px;font-style:normal;margin-bottom:4px}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{border:0;background:#fff;width:34px;height:34px;font-size:18px;color:var(--or);font-weight:800;cursor:pointer}
+.stepper b{width:36px;text-align:center}
+.big{font-size:28px;font-weight:800}
+.hr{height:1px;background:var(--line);margin:10px 0}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat3 div{background:#fff;border-radius:12px;padding:10px;text-align:center}
+.stat3 b{display:block;font-size:22px;color:var(--ord)}
+.stat3 span{font-size:11px;color:var(--mut);line-height:1.3;display:block}
+.cmp{background:var(--grl);border-radius:14px;padding:12px;margin-bottom:12px}
+.mcpb{font-size:9px;font-weight:800;color:#8A5A00;background:#FFF3D6;padding:2px 6px;border-radius:6px;vertical-align:middle}
+.photos{display:flex;gap:6px}
+.photos div{flex:1;height:64px;border-radius:10px;background:var(--orl);display:flex;align-items:center;justify-content:center;font-size:26px}
+/* ops */
+.opsh{background:var(--ink);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.opsh b{font-size:17px} .opsh span{font-size:12px;color:#bbb}
+.clock{font:800 20px ui-monospace,Menlo,monospace;color:#FFB070}
+.obody{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--bg);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:24px} .kpi span{font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h4{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.bar{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin-bottom:8px}
+.bar .tr{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;background:var(--or);border-radius:7px;transition:width .4s}
+.bar b{text-align:right}
+.batch{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
+.batch .id{font-weight:800;background:var(--orl);color:var(--ord);border-radius:8px;text-align:center;padding:6px 0}
+.kc{display:grid;grid-template-columns:1fr 90px 44px;gap:8px;align-items:center;font-size:12px;margin-bottom:7px}
+.led{font-size:12px;max-height:190px;overflow-y:auto}
+.led .row{padding:5px 0;border-top:1px solid var(--line)}
+.pos{color:var(--gr);font-weight:700} .neg{color:var(--red);font-weight:700}
+.note{font-size:11px;color:var(--mut);line-height:1.5}
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>Lunch Box × Swiggy — Concept Prototype</h1>
-  <p>Clickable mockup for discussion only · Not an official Swiggy product</p>
+  <h1>Lunch Box × Swiggy — Prototype v3</h1>
+  <p>Simulated web-app prototype for a campus challenge · Not an official Swiggy product</p>
   <div class="toggle">
-    <button id="tStu" class="on" onclick="setMode('stu')">🎓 Student · Swiggy app</button>
-    <button id="tHm" onclick="setMode('hm')">👩‍🍳 Homemaker · Partner app</button>
+    <button id="t-stu" onclick="setMode('stu')">🎓 Student · Swiggy app</button>
+    <button id="t-hm" onclick="setMode('hm')">👩‍🍳 Homemaker · Partner app</button>
+    <button id="t-ops" onclick="setMode('ops')">📊 Swiggy Ops · Matching</button>
   </div>
 </div>
 
 <div class="wrap">
-  <div class="phone">
-    <div class="status"><span>9:41</span><span>📶 🔋</span></div>
-    <div class="screen" id="screen"></div>
-  </div>
+  <div id="stage"></div>
   <div class="side">
-    <h3 id="flowTitle">Student flow</h3>
-    <ol id="flow"></ol>
-    <p class="note">Tap through the phone, or jump to any step from this list. Each screen maps to a box in your flowchart.</p>
+    <div class="panel"><h3 id="flowTitle">Flow</h3><ol class="flow" id="flow"></ol></div>
   </div>
 </div>
 
 <script>
-const S = { mode:'stu', scr:'swHome', wallet:0, bonus:0, rechargeAmt:1000, cart:{}, plan:'once', track:0, rating:0, chefRating:0,
-  hmTrack:0, capL:15, capD:10, meals:[{n:'Veg Thali',p:89,e:'🍛'},{n:'Curd Rice + Poriyal',p:69,e:'🍚'}], batch:null, prep:0, orderId:'HT'+Math.floor(10000+Math.random()*89999) };
 
+/* ============ Data ============ */
+const COMM = 0.20, DELIV_FEE = 10, RIDER_COST = 12;
+const CAMPUSES = [
+  { id:'AU', name:'Anna University' }, { id:'IITM', name:'IIT Madras' },
+  { id:'LOY', name:'Loyola College' }, { id:'SM', name:'Stella Maris College' } ];
+const KITCHENS = [
+  { id:'k1', name:"Lakshmi's Kitchen", area:'Saidapet', cap:20, rating:4.7, dist:{AU:1.2,IITM:2.6,LOY:5.1,SM:5.6} },
+  { id:'k2', name:"Meena's Home Food", area:'Kotturpuram', cap:18, rating:4.6, dist:{AU:1.6,IITM:1.9,LOY:3.8,SM:4.2} },
+  { id:'k3', name:"Fathima's Kitchen", area:'Royapettah', cap:20, rating:4.8, dist:{AU:5.2,IITM:6.0,LOY:3.1,SM:1.4} },
+  { id:'k4', name:"Revathi Amma Samayal", area:'Nungambakkam', cap:15, rating:4.5, dist:{AU:4.8,IITM:5.9,LOY:1.1,SM:2.0} },
+  { id:'k5', name:"Priya's Tiffin Corner", area:'Adyar', cap:20, rating:4.6, dist:{AU:2.4,IITM:1.0,LOY:5.5,SM:5.0} },
+  { id:'k6', name:"Shanthi's Kitchen", area:'Mylapore', cap:15, rating:4.4, dist:{AU:3.9,IITM:4.1,LOY:2.9,SM:1.8} } ];
 const MEALS = [
-  {id:1,n:'Amma\'s Veg Thali',c:'Lakshmi\'s Kitchen · 1.2 km',p:89,e:'🍛',bg:'#FFF4E0',r:4.7,v:true,d:'Rice, sambar, poriyal, rasam, curd, pickle'},
-  {id:2,n:'Chapati & Paneer Curry',c:'Meena\'s Home Food · 0.8 km',p:99,e:'🫓',bg:'#FDEDEC',r:4.6,v:true,d:'3 chapatis, paneer butter masala, salad'},
-  {id:3,n:'Chicken Biryani (Home-style)',c:'Fathima\'s Kitchen · 1.6 km',p:139,e:'🍗',bg:'#EAF4FB',r:4.8,v:false,d:'Seeraga samba biryani, raita, egg'},
-  {id:4,n:'Curd Rice Combo',c:'Lakshmi\'s Kitchen · 1.2 km',p:69,e:'🍚',bg:'#EEF7EE',r:4.5,v:true,d:'Curd rice, potato fry, pickle'}
-];
+  { id:1, n:"Amma's Veg Thali", p:90, e:'🍛', bg:'#FFF4E0', v:true, d:'Rice, sambar, poriyal, rasam, curd' },
+  { id:2, n:'Chapati & Paneer Curry', p:95, e:'🫓', bg:'#FDEDEC', v:true, d:'3 chapatis, paneer masala, salad' },
+  { id:3, n:'Curd Rice Combo', p:80, e:'🍚', bg:'#EEF7EE', v:true, d:'Curd rice, potato fry, pickle' },
+  { id:4, n:'Home-style Chicken Biryani', p:110, e:'🍗', bg:'#EAF4FB', v:false, d:'Seeraga samba biryani, raita, egg' } ];
 
-const STU_FLOW = [
-  ['swHome','Open Swiggy → Lunch Box'],['register','Student Registration'],['htHome','Browse Lunch Box'],
-  ['recharge','Recharge Lunch Box Plus Wallet'],['bonus','Receive Promotional Bonus'],['meals','Browse & Select Meals'],
-  ['checkout','Place Order / Subscribe + Wallet Payment'],['track','Aggregation → Chef Match → Delivery'],
-  ['rate','Ratings & Feedback'],['complete','Order Completion & Reconciliation']];
-const HM_FLOW = [
-  ['hmReg','Homemaker Registration'],['hmVerify','Verification & Approval'],['hmMenu','Create Profile & List Meals'],
-  ['hmCap','Declare Cooking Capacity'],['hmBatch','Accept Matched Batch'],['hmPrep','Prepare, Package & Hand over'],['hmPay','Homemaker Settlement']];
-
+const S = {
+  mode:'stu', scr:'swHome', wallet:0, bonus:0, rAmt:1000, cart:{}, plan:'week', deliv:'room',
+  track:0, rating:0, chef:0, orderId:'LB'+Math.floor(10000+Math.random()*89999), myOrder:null,
+  demand:{AU:37,IITM:27,LOY:22,SM:15}, cutoff:false, batches:[], unassigned:0, clock:'10:52 AM',
+  ledger:[], hmV:0, capL:20, myMenu:[{n:'Veg Thali',e:'🍛'},{n:'Curd Rice Combo',e:'🍚'}], prep:0, 
+};
 const $ = id => document.getElementById(id);
-const rs = n => '₹' + n.toLocaleString('en-IN');
-const cartItems = () => MEALS.filter(m => S.cart[m.id]);
-const cartTotal = () => cartItems().reduce((a,m)=>a+m.p*S.cart[m.id],0) * (S.plan==='week'?5:1);
-let timer=null, toastT=null;
+const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
+let timer = null, toastT = null;
+function led(who, desc, amt){ S.ledger.unshift({ who, desc, amt }); }
 
-function go(s){ S.scr=s; clearInterval(timer); render(); $('screen').scrollTop=0; }
-function setMode(m){ S.mode=m; $('tStu').classList.toggle('on',m==='stu'); $('tHm').classList.toggle('on',m==='hm'); go(m==='stu'?'swHome':'hmReg'); }
-function toast(t){ const el=document.createElement('div'); el.className='toast'; el.textContent=t; $('screen').appendChild(el); clearTimeout(toastT); toastT=setTimeout(()=>el.remove(),2600); }
-function hdr(t,s,back){ return `<div class="hdr">${back?`<span class="back" onclick="go('${back}')">←</span>`:''}<div><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`; }
-
-function renderFlow(){
-  const f = S.mode==='stu'?STU_FLOW:HM_FLOW;
-  $('flowTitle').textContent = S.mode==='stu'?'Student flow':'Homemaker flow';
-  let alias = {bonus:'bonus', mealDetail:'meals'}[S.scr] || S.scr;
-  const idx = f.findIndex(x=>x[0]===alias);
-  $('flow').innerHTML = f.map((x,i)=>`<li class="${i<idx?'done':i===idx?'cur':''}" onclick="jump('${x[0]}')"><span class="d"></span>${x[1]}</li>`).join('');
+/* ============ Matching (greedy: nearest kitchen with spare capacity, batches of ≤20) ============ */
+function runMatching(){
+  KITCHENS[0].cap = S.capL;
+  const left = Object.fromEntries(KITCHENS.map(k => [k.id, k.cap]));
+  const batches = []; let un = 0, n = 1;
+  const order = [...CAMPUSES].sort((a,b) => S.demand[b.id] - S.demand[a.id]);
+  for (const c of order) {
+    let rem = S.demand[c.id];
+    while (rem > 0) {
+      const k = KITCHENS.filter(k => left[k.id] > 0).sort((a,b) => a.dist[c.id] - b.dist[c.id])[0];
+      if (!k) { un += rem; break; }
+      const q = Math.min(rem, left[k.id], 20);
+      batches.push({ id:'B'+(n++), campus:c, kitchen:k, meals:q, km:k.dist[c.id], pickup: k.dist[c.id] < 2.5 ? '12:20 PM' : '12:05 PM' });
+      left[k.id] -= q; rem -= q;
+    }
+  }
+  S.batches = batches; S.unassigned = un; S.cutoff = true; S.clock = '11:00 AM';
+  const total = batches.reduce((s,b)=>s+b.meals,0);
+  led('Swiggy', `Matched ${total} meals into ${batches.length} batches`, 0);
 }
+const myBatch = () => S.batches.find(b => b.campus.id==='AU' && S.myOrder) || null;
+const hmBatch = () => S.batches.find(b => b.kitchen.id==='k1') || null;
+
+/* ============ Navigation ============ */
+const FLOWS = {
+  stu:[['swHome','Swiggy home → Lunch Box'],['intro','Problem: what students told us','Fit'],['register','Student registration'],['lbHome','Browse Lunch Box'],['recharge','Recharge wallet + bonus'],['meals','Browse & select meals'],['checkout','Weekly plan, delivery, wallet pay'],['track','Aggregation → match → delivery'],['rate','Ratings & feedback'],['complete','Completion & reconciliation']],
+  hm:[['hmReg','Homemaker registration'],['hmVerify','Verification & approval'],['hmMenu','Profile, trust & menu'],['hmCap','Declare cooking capacity'],['hmBatch','Accept matched batch'],['hmPrep','Prepare & hand over'],['hmPay','Settlement']],
+  ops:[['ops','Live demand · matching · ledger']]
+};
+const ALIAS = { bonus:'recharge', kitchen:'meals' };
+function go(s){ S.scr = s; clearInterval(timer); render(); const sc=$('screen'); if(sc) sc.scrollTop = 0; }
+function setMode(m){ S.mode = m; ['stu','hm','ops'].forEach(x => $('t-'+x).classList.toggle('on', x===m)); go({stu:'swHome',hm:'hmReg',ops:'ops'}[m]); }
 function jump(s){
-  if(S.mode==='stu'){
-    if(['bonus','meals','checkout','track','rate','complete'].includes(s) && !S.wallet){ S.wallet=1150; S.bonus=150; }
-    if(['checkout','track','rate','complete'].includes(s) && !cartItems().length){ S.cart={1:1}; }
-    if(s==='track') S.track=0;
-  } else { if(s==='hmPrep') S.prep=0; if(s==='hmVerify') S.hmTrack=0; }
+  if (S.mode==='stu') {
+    const i = FLOWS.stu.findIndex(f=>f[0]===s);
+    if (i>=5 && !S.wallet) { S.wallet=1150; S.bonus=150; led('Student','Wallet recharge',1000); led('Student','Promotional bonus (Swiggy-funded)',150); }
+    if (i>=7 && !S.myOrder) { S.cart={1:1}; placeOrder(); }
+    if (s==='track') S.track = 0;
+  } else if (S.mode==='hm') { if (s==='hmVerify') S.hmV=0; if (s==='hmPrep') S.prep=0; if (['hmBatch','hmPrep','hmPay'].includes(s) && !S.cutoff) runMatching(); }
   go(s);
 }
+function toast(t){ const sc=$('screen')||$('stage'); const el=document.createElement('div'); el.className='toast'; el.textContent=t; sc.appendChild(el); clearTimeout(toastT); toastT=setTimeout(()=>el.remove(),2600); }
+function hdr(t,s,back,dk){ return `<div class="hdr ${dk?'dk':''}">${back?`<span class="back" onclick="go('${back}')">←</span>`:''}<div><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`; }
 
-/* ================= STUDENT SCREENS ================= */
+/* ============ Student ============ */
+const items = () => MEALS.filter(m => S.cart[m.id]);
+const days = () => S.plan==='week' ? 5 : 1;
+const mealTotal = () => items().reduce((a,m)=>a+m.p,0) * days();
+const delivTotal = () => (S.deliv==='room' ? DELIV_FEE : 0) * days() * (items().length?1:0);
+function placeOrder(){
+  const meal = mealTotal(), del = delivTotal(), tot = meal + del;
+  S.wallet -= tot;
+  S.myOrder = { meals: items().length * days(), meal, del, tot, todayMeals: items().length };
+  S.demand.AU += items().length;
+  led('Student', `Order #${S.orderId} paid from wallet`, -tot);
+}
 const V = {};
 V.swHome = () => `
   <div style="background:#fff;padding:12px 16px 4px">
-    <div class="row"><div><div style="font-weight:800;font-size:15px">📍 Hostel Block C ▾</div><div class="mut">Anna University, Guindy, Chennai</div></div><div style="width:34px;height:34px;border-radius:50%;background:var(--or2);display:flex;align-items:center;justify-content:center">👤</div></div>
+    <div class="row"><div><div style="font-weight:800;font-size:15px">📍 Hostel Block C ▾</div><div class="mut">Anna University, Guindy, Chennai</div></div><div style="width:34px;height:34px;border-radius:50%;background:var(--orl);display:flex;align-items:center;justify-content:center">👤</div></div>
     <div class="in" style="margin:12px 0;color:var(--mut)">🔍 Search for "home food"</div>
   </div>
   <div class="pad" style="padding-bottom:4px">
-    <div onclick="go('register')" style="cursor:pointer;border-radius:18px;padding:18px;background:linear-gradient(135deg,#FC8019,#FF5A36);color:#fff;position:relative;overflow:hidden">
+    <div onclick="go('intro')" style="cursor:pointer;border-radius:18px;padding:18px;background:linear-gradient(135deg,#FC8019,#FF5A36);color:#fff;position:relative;overflow:hidden">
       <span class="tag" style="background:rgba(255,255,255,.25);color:#fff">NEW · FOR STUDENTS</span>
-      <div style="font-size:22px;font-weight:900;margin-top:8px">Lunch Box</div>
-      <div style="font-size:13px;opacity:.95;margin:4px 0 12px;max-width:200px">Home-cooked meals from homemakers near your campus. From ₹69.</div>
-      <span style="background:#fff;color:var(--or);font-weight:800;font-size:13px;padding:8px 14px;border-radius:10px">Explore →</span>
+      <div style="font-size:24px;font-weight:900;margin-top:8px">Lunch Box</div>
+      <div style="font-size:13px;margin:4px 0 12px;max-width:200px">Home-cooked meals from verified homemakers near campus. ₹80–110.</div>
+      <span style="background:#fff;color:var(--ord);font-weight:800;font-size:13px;padding:8px 14px;border-radius:10px">Explore →</span>
       <div style="position:absolute;right:-6px;bottom:-8px;font-size:84px">🍱</div>
     </div>
   </div>
   <div style="font-weight:800;padding:12px 16px 8px">What's on your mind?</div>
-  <div class="cat"><div><i>🍕</i>Pizza</div><div><i>🍔</i>Burger</div><div onclick="go('register')" style="cursor:pointer;color:var(--or)"><i style="background:var(--or2)">🍱</i>Lunch Box</div><div><i>🍛</i>Biryani</div><div><i>🥗</i>Healthy</div></div>
-  <div style="font-weight:800;padding:4px 16px 8px">Restaurants near you</div>
-  <div class="pad" style="padding-top:0">
-    ${['🍜 Noodle House · 25 min','🥘 Saravana Bhavan · 30 min'].map(r=>`<div class="card" style="opacity:.6">${r}</div>`).join('')}
-  </div>
+  <div class="cat"><div><i>🍕</i>Pizza</div><div><i>🍔</i>Burger</div><div onclick="go('intro')" style="cursor:pointer;color:var(--ord)"><i style="background:var(--orl)">🍱</i>Lunch Box</div><div><i>🍛</i>Biryani</div><div><i>🥗</i>Healthy</div></div>
+  <div class="pad" style="padding-top:4px"><div class="card" style="opacity:.55">🍜 Restaurants near you · 25–40 min</div></div>
   <div class="tabbar"><div class="on"><i>🏠</i>Home</div><div><i>🛒</i>Instamart</div><div><i>🍱</i>Lunch Box</div><div><i>👤</i>Account</div></div>`;
 
-V.register = () => `${hdr('Join Lunch Box','Student registration','swHome')}
+V.intro = () => `${hdr('Why Lunch Box?','Built from a survey of 44 students','swHome')}
   <div class="pad">
-    <div class="card" style="text-align:center"><div style="font-size:44px">🎓</div><div style="font-weight:800;margin-top:6px">Verify you're a student</div><div class="mut">Unlock student pricing & wallet bonuses</div></div>
-    <div class="lbl">Full name</div><input class="in" value="Dharaneesh">
+    <div class="stat3">
+      <div><b>68%</b><span>rate their current food 3/5 or lower</span></div>
+      <div><b>64%</b><span>miss home food often or daily</span></div>
+      <div><b>77%</b><span>spend ₹150+ on one ordered meal</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>So we built Lunch Box around what you asked for</b>
+      <div class="hr"></div>
+      <div style="font-size:13px;line-height:1.9">🏠 Home-style food, not oily or repetitive<br>💰 ₹80–110 a meal (80% of you said ₹80–120)<br>📅 Weekly plans (86% prefer a plan)<br>🛡️ Ratings, FSSAI, kitchen photos, trial meal<br>🚪 Room delivery or cheaper campus pickup</div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn" onclick="go('register')">Get started</button></div>`;
+
+V.register = () => `${hdr('Join Lunch Box','Student registration','intro')}
+  <div class="pad">
+    <div class="lbl" style="margin-top:0">Full name</div><input class="in" value="Dharaneesh">
     <div class="lbl">College</div><input class="in" value="Anna University, Guindy">
     <div class="lbl">College email or ID</div><input class="in" value="dharaneesh@student.annauniv.edu">
+    <div class="lbl">Delivery address</div><input class="in" value="Hostel Block C, Room 214">
     <div class="lbl">Food preference</div>
-    <div class="seg" style="margin:0"><div class="on">🟢 Veg</div><div>🔴 Non-veg</div><div>Both</div></div>
+    <div style="display:flex;gap:8px"><div class="chip on"><b>🟢 Veg</b></div><div class="chip"><b>🔴 Non-veg</b></div><div class="chip"><b>Both</b></div></div>
   </div>
-  <div class="foot"><button class="btn" onclick="toast('✅ Student ID verified');setTimeout(()=>go('htHome'),900)">Verify & continue</button></div>`;
+  <div class="foot"><button class="btn" onclick="toast('✅ Student ID verified');setTimeout(()=>go('lbHome'),800)">Verify & continue</button></div>`;
 
-V.htHome = () => `
+V.lbHome = () => `
   <div style="background:linear-gradient(160deg,#FC8019,#FF6A2C);color:#fff;padding:14px 16px 56px">
-    <div class="row"><span class="back" style="cursor:pointer;font-size:20px" onclick="go('swHome')">←</span><b>Lunch Box</b><span>🎓</span></div>
-    <div style="font-size:13px;opacity:.9;margin-top:14px">Hi Dharaneesh 👋</div>
-    <div style="font-size:20px;font-weight:800">Ghar ka khana, near campus</div>
+    <div class="row"><span style="cursor:pointer;font-size:20px" onclick="go('swHome')">←</span><b>Lunch Box</b><span>🎓</span></div>
+    <div style="font-size:13px;margin-top:14px">Hi Dharaneesh 👋</div>
+    <div style="font-size:20px;font-weight:800">Home food for Anna University</div>
   </div>
   <div class="pad" style="margin-top:-46px">
     <div class="card">
       <div class="row"><div><div class="mut">Lunch Box Plus Wallet</div><div class="big">${rs(S.wallet)}</div>${S.bonus?`<span class="tag">+${rs(S.bonus)} bonus included</span>`:''}</div>
-      <button class="btn" style="width:auto;padding:10px 16px;font-size:13px" onclick="go('recharge')">${S.wallet?'Add money':'Recharge'}</button></div>
-      ${!S.wallet?`<div class="hr"></div><div class="mut">💡 Recharge now and get up to <b style="color:var(--gr)">20% extra</b> as bonus</div>`:''}
+      <button class="btn sm" onclick="go('recharge')">${S.wallet?'Add money':'Recharge'}</button></div>
+      ${!S.wallet?`<div class="hr"></div><div class="mut">💡 Recharge and get up to <b style="color:var(--gr)">20% extra</b></div>`:''}
     </div>
-    <div class="row" style="margin:6px 0 10px"><b>Today's lunch · delivered 1:00 PM</b><span class="mut">Order by 11 AM</span></div>
-    ${MEALS.slice(0,2).map(m=>`<div class="meal" onclick="go('meals')" style="cursor:pointer"><div class="img" style="background:${m.bg}">${m.e}</div><div style="flex:1"><h4>${m.n}</h4><div class="mut">${m.c}</div><div style="margin-top:6px;font-weight:800">${rs(m.p)}</div></div></div>`).join('')}
-    <button class="btn ghost" onclick="go('meals')">View all meals</button>
+    <div class="row" style="margin:6px 0 10px"><b>Tomorrow's lunch · 1:00 PM</b><span class="tag or">Order by 11 AM</span></div>
+    ${MEALS.slice(0,2).map(m=>`<div class="meal" onclick="go('meals')" style="cursor:pointer"><div class="img" style="background:${m.bg}">${m.e}</div><div style="flex:1"><h4>${m.n}</h4><div class="mut">${m.d}</div><div style="margin-top:6px;font-weight:800">${rs(m.p)}</div></div></div>`).join('')}
+    <button class="btn ghost" onclick="go(S.wallet?'meals':'recharge')">${S.wallet?'View full menu':'Recharge to start ordering'}</button>
   </div>`;
 
 V.recharge = () => {
-  const opts=[[500,10],[1000,15],[2000,20]];
-  const b = Math.round(S.rechargeAmt*(opts.find(o=>o[0]===S.rechargeAmt)[1])/100);
-  return `${hdr('Recharge Wallet','Lunch Box Plus','htHome')}
+  const opts = [[500,10],[1000,15],[2000,20]];
+  const b = Math.round(S.rAmt * opts.find(o=>o[0]===S.rAmt)[1] / 100);
+  return `${hdr('Recharge wallet','Lunch Box Plus','lbHome')}
   <div class="pad">
-    <div class="card" style="background:var(--grl);box-shadow:none"><b style="color:var(--gr)">🎁 Student offer</b><div class="mut" style="color:#2d6b52">Bigger recharge = bigger bonus. Bonus is valid on Lunch Box meals.</div></div>
-    <div class="lbl">Choose amount</div>
-    <div style="display:flex;gap:8px">${opts.map(([a,p])=>`<div class="chip ${S.rechargeAmt===a?'on':''}" onclick="S.rechargeAmt=${a};render()"><b>${rs(a)}</b><span>+${p}% bonus</span></div>`).join('')}</div>
-    <div class="card" style="margin-top:16px">
-      <div class="row"><span class="mut">You pay</span><b>${rs(S.rechargeAmt)}</b></div>
+    <div class="cmp"><b style="color:var(--gr)">🎁 Student offer</b><div class="mut">Bigger recharge, bigger bonus. Paid via UPI.</div></div>
+    <div style="display:flex;gap:8px">${opts.map(([a,p])=>`<div class="chip ${S.rAmt===a?'on':''}" onclick="S.rAmt=${a};render()"><b>${rs(a)}</b><span>+${p}% bonus</span></div>`).join('')}</div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><span class="mut">You pay (UPI)</span><b>${rs(S.rAmt)}</b></div>
       <div class="row" style="margin-top:6px"><span class="mut">Promotional bonus</span><b style="color:var(--gr)">+ ${rs(b)}</b></div>
-      <div class="hr"></div>
-      <div class="row"><b>Wallet credit</b><b class="big" style="font-size:20px">${rs(S.rechargeAmt+b)}</b></div>
+      <div class="hr"></div><div class="row"><b>Wallet credit</b><b style="font-size:20px">${rs(S.rAmt+b)}</b></div>
     </div>
-    <div class="lbl">Pay using</div>
     <div class="card row"><span>📱 UPI · dharaneesh@okaxis</span><span style="color:var(--or)">●</span></div>
   </div>
-  <div class="foot"><button class="btn" onclick="S.wallet+=${S.rechargeAmt+b};S.bonus+=${b};go('bonus')">Pay ${rs(S.rechargeAmt)}</button></div>`;
+  <div class="foot"><button class="btn" onclick="S.wallet+=${S.rAmt+b};S.bonus+=${b};led('Student','Wallet recharge (UPI)',${S.rAmt});led('Student','Promotional bonus (Swiggy-funded)',${b});go('bonus')">Pay ${rs(S.rAmt)}</button></div>`;
 };
+V.bonus = () => `<div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#fff">
+  <div style="font-size:72px">🎉</div><div style="font-weight:900;font-size:22px;margin-top:8px">Wallet recharged!</div>
+  <div class="mut" style="margin-top:4px">Bonus of <b style="color:var(--gr)">${rs(S.bonus)}</b> added</div>
+  <div class="card" style="width:100%;margin-top:18px;background:var(--orl);box-shadow:none"><div class="mut">Wallet balance</div><div class="big" style="color:var(--ord)">${rs(S.wallet)}</div><div class="mut">≈ ${Math.floor(S.wallet/90)} home-cooked thalis</div></div>
+  <button class="btn" onclick="go('meals')">Choose meals</button></div>`;
 
-V.bonus = () => `
-  <div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#fff">
-    <div style="font-size:72px">🎉</div>
-    <div style="font-weight:900;font-size:22px;margin-top:8px">Wallet recharged!</div>
-    <div class="mut" style="margin-top:4px">Promotional bonus of <b style="color:var(--gr)">${rs(S.bonus)}</b> added</div>
-    <div class="card" style="width:100%;margin-top:20px;background:var(--or2);box-shadow:none"><div class="mut">Wallet balance</div><div class="big" style="color:var(--or)">${rs(S.wallet)}</div><div class="mut">≈ ${Math.floor(S.wallet/89)} home-cooked thalis</div></div>
-    <button class="btn" style="margin-top:12px" onclick="go('meals')">Browse meals</button>
+V.meals = () => {
+  const n = items().length;
+  return `${hdr('Tomorrow\'s menu','Lunch · cooked by verified kitchens near campus','lbHome')}
+  <div class="pad">
+    ${MEALS.map(m=>`<div class="meal"><div class="img" style="background:${m.bg}">${m.e}</div>
+      <div style="flex:1;min-width:0"><div><span class="tag">FSSAI ✓</span><span class="tag or">★ 4.6+</span>${m.v?'<span class="tag gy">VEG</span>':''}</div>
+      <h4 style="margin-top:4px">${m.n}</h4><div class="mut">${m.d}</div>
+      <div class="row" style="margin-top:6px"><b>${rs(m.p)}</b><button class="add ${S.cart[m.id]?'on':''}" onclick="S.cart[${m.id}]?delete S.cart[${m.id}]:S.cart[${m.id}]=1;render()">${S.cart[m.id]?'✓ ADDED':'ADD'}</button></div>
+      <span class="lnk" onclick="go('kitchen')">See who cooks this →</span></div></div>`).join('')}
+    <div class="card" style="background:var(--orl);box-shadow:none"><b>🍽️ New here?</b> <span class="mut">Your first meal comes with a free trial sampler.</span></div>
+  </div>
+  ${n?`<div class="foot"><button class="btn green" onclick="go('checkout')">${n} item${n>1?'s':''} · Continue →</button></div>`:''}`;
+};
+V.kitchen = () => `${hdr('Kitchens cooking for your campus','Matched after the 11 AM cut-off','meals')}
+  <div class="pad">
+    <div class="card"><b>How we pick your kitchen</b><div class="mut" style="margin-top:4px">After the cut-off, your order is grouped with others from Anna University and given to the nearest verified kitchen with spare capacity.</div></div>
+    ${KITCHENS.slice(0,3).map(k=>`<div class="card">
+      <div class="row"><div><b>${k.name}</b><div class="mut">${k.area} · ${k.dist.AU} km from campus</div></div><span class="tag or">★ ${k.rating}</span></div>
+      <div class="photos" style="margin:10px 0"><div>🍳</div><div>🧼</div><div>🥘</div></div>
+      <span class="tag">FSSAI ✓ Reg. 1242xxxx${k.id.slice(1)}87</span><span class="tag">Hygiene check · Dec 2026</span>
+      <div class="mut" style="margin-top:6px">“Tasted exactly like my amma’s sambar.” — student review</div></div>`).join('')}
   </div>`;
 
-V.meals = () => { const n=cartItems().length;
-  return `${hdr('Choose your meals','Lunch · Tue, 22 Dec','htHome')}
+V.checkout = () => {
+  const meal = mealTotal(), del = delivTotal(), tot = meal + del, ok = S.wallet >= tot;
+  return `${hdr('Checkout','Paid from Lunch Box Plus Wallet','meals')}
   <div class="pad">
-    <div class="seg"><div class="on">☀️ Lunch</div><div onclick="toast('Dinner menu opens at 2 PM')">🌙 Dinner</div></div>
-    ${MEALS.map(m=>`<div class="meal"><div class="img" style="background:${m.bg}">${m.e}</div>
-      <div style="flex:1;min-width:0"><div style="font-size:10px">${m.v?'🟢':'🔴'} <span class="tag or">★ ${m.r}</span></div><h4 style="margin-top:3px">${m.n}</h4><div class="mut">${m.c}</div><div class="mut" style="font-size:11px">${m.d}</div>
-      <div class="row" style="margin-top:6px"><b>${rs(m.p)}</b><button class="add ${S.cart[m.id]?'on':''}" onclick="S.cart[${m.id}]?delete S.cart[${m.id}]:S.cart[${m.id}]=1;render()">${S.cart[m.id]?'✓ ADDED':'ADD'}</button></div></div></div>`).join('')}
-  </div>
-  ${n?`<div class="foot"><button class="btn green" onclick="go('checkout')">${n} item${n>1?'s':''} · ${rs(cartTotal())} &nbsp;→ Checkout</button></div>`:''}`; };
-
-V.checkout = () => { const t=cartTotal(); const ok=S.wallet>=t;
-  return `${hdr('Checkout','Pay from Lunch Box Plus Wallet','meals')}
-  <div class="pad">
-    <div class="lbl" style="margin-top:0">How often?</div>
+    <div class="lbl" style="margin-top:0">Plan</div>
     <div style="display:flex;gap:8px">
-      <div class="chip ${S.plan==='once'?'on':''}" onclick="S.plan='once';render()"><b style="font-size:14px">Order once</b><span style="color:var(--mut)">Tomorrow</span></div>
-      <div class="chip ${S.plan==='week'?'on':''}" onclick="S.plan='week';render()"><b style="font-size:14px">Subscribe</b><span>Mon–Fri · 5 meals</span></div>
+      <div class="chip ${S.plan==='week'?'on':''}" onclick="S.plan='week';render()"><b>Weekly plan</b><span>Mon–Fri · most popular</span></div>
+      <div class="chip ${S.plan==='once'?'on':''}" onclick="S.plan='once';render()"><b>Just tomorrow</b><span style="color:var(--mut)">One-time</span></div>
+    </div>
+    <div class="lbl">Delivery</div>
+    <div style="display:flex;gap:8px">
+      <div class="chip ${S.deliv==='room'?'on':''}" onclick="S.deliv='room';render()"><b>🚪 To my room</b><span style="color:var(--mut)">₹10 a meal</span></div>
+      <div class="chip ${S.deliv==='pick'?'on':''}" onclick="S.deliv='pick';render()"><b>📍 Campus pickup</b><span>Free · Gate 2</span></div>
     </div>
     <div class="card" style="margin-top:14px">
-      ${cartItems().map(m=>`<div class="row" style="margin-bottom:6px"><span>${m.e} ${m.n}${S.plan==='week'?' × 5':''}</span><b>${rs(m.p*(S.plan==='week'?5:1))}</b></div>`).join('')}
-      <div class="row mut"><span>Delivery (Swiggy partner, shared batch)</span><span style="color:var(--gr);font-weight:700">FREE</span></div>
-      <div class="hr"></div><div class="row"><b>To pay</b><b>${rs(t)}</b></div>
+      ${items().map(m=>`<div class="row" style="margin-bottom:6px;font-size:14px"><span>${m.e} ${m.n}${days()>1?' × 5':''}</span><b>${rs(m.p*days())}</b></div>`).join('')}
+      <div class="row mut"><span>Delivery (shared Swiggy batch)</span><span>${del?rs(del):'FREE'}</span></div>
+      <div class="hr"></div><div class="row"><b>To pay</b><b>${rs(tot)}</b></div>
     </div>
-    <div class="card row"><div><b>👛 Lunch Box Plus Wallet</b><div class="mut">Balance ${rs(S.wallet)}</div></div><span style="color:${ok?'var(--gr)':'#E23744'};font-weight:800">${ok?'✓':'Low'}</span></div>
-    <div class="card row"><div><b>🚚 Delivery mode</b><div class="mut">Swiggy delivery to Hostel Block C</div></div><span class="mut">Change</span></div>
+    <div class="card row"><div><b>👛 Wallet</b><div class="mut">Balance ${rs(S.wallet)}</div></div><span style="color:${ok?'var(--gr)':'var(--red)'};font-weight:800">${ok?'✓':'Low'}</span></div>
+    <p class="mut">⏰ Orders lock at 11 AM so we can batch them. That’s how the price stays low.</p>
   </div>
-  <div class="foot">${ok?`<button class="btn" onclick="S.wallet-=${t};S.track=0;go('track')">Pay ${rs(t)} from wallet</button>`:`<button class="btn" onclick="go('recharge')">Recharge wallet to continue</button>`}</div>`; };
+  <div class="foot">${ok?`<button class="btn" onclick="placeOrder();S.track=0;go('track')">Pay ${rs(tot)} from wallet</button>`:`<button class="btn" onclick="go('recharge')">Recharge to continue</button>`}</div>`;
+};
 
-const TRACK = [
-  ['Order placed','Paid from wallet · #'+S.orderId,'🧾'],
-  ['Demand aggregated','Your order is grouped with 23 others from your campus','📊'],
-  ['Matched with home chef','Lakshmi\'s Kitchen accepted the batch','👩‍🍳'],
-  ['Preparing & packing','Fresh, home-style · packed in steel-look boxes','🍲'],
-  ['Out for delivery','Swiggy partner Ravi is on the way · 8 min','🛵'],
-  ['Delivered','Enjoy your meal!','✅']];
-V.track = () => { const i=S.track;
-  return `${hdr('Track order','#'+S.orderId,'checkout')}
-  <div style="background:linear-gradient(180deg,#FFF1E6,#F4F5F7);padding:24px 16px;text-align:center">
-    <div style="font-size:64px">${TRACK[i][2]}</div>
-    <div style="font-weight:900;font-size:18px;margin-top:6px">${TRACK[i][0]}</div>
-    <div class="mut">${TRACK[i][1]}</div>
+V.track = () => {
+  const i = S.track, b = myBatch();
+  const T = [
+    ['Order placed', `Paid from wallet · #${S.orderId}`, '🧾'],
+    ['Demand aggregated', `Your order is 1 of ${S.demand.AU} from Anna University`, '📊'],
+    ['Matched with a home kitchen', b?`${b.kitchen.name} · batch ${b.id} (${b.meals} meals)`:'Matching after cut-off…', '👩‍🍳'],
+    ['Preparing & packing', 'Fresh, home-style, sealed and labelled', '🍲'],
+    ['Out for delivery', S.deliv==='room'?'Swiggy rider · to Hostel Block C, Room 214':'Swiggy rider · to campus Gate 2 pickup', '🛵'],
+    ['Delivered', 'Enjoy your meal!', '✅'] ];
+  return `${hdr('Track order','#'+S.orderId,'')}
+  <div style="background:linear-gradient(180deg,#FFF1E6,#F4F5F7);padding:22px 16px;text-align:center">
+    <div style="font-size:60px">${T[i][2]}</div><div style="font-weight:900;font-size:18px;margin-top:6px">${T[i][0]}</div><div class="mut">${T[i][1]}</div>
   </div>
   <div class="pad"><div class="card"><div class="steps">
-    ${TRACK.map((t,k)=>`<div class="step ${k<i?'done':k===i?'cur':'pend'}"><span class="dot"></span><h5>${t[0]}</h5><div class="mut">${t[1]}</div></div>`).join('')}
+    ${T.map((t,k)=>`<div class="step ${k<i?'done':k===i?'cur':'pend'}"><span class="dot"></span><h5>${t[0]}</h5><div class="mut">${t[1]}</div></div>`).join('')}
   </div></div>
-  ${i===5?`<button class="btn" onclick="go('rate')">Rate your meal</button>`:`<div class="mut" style="text-align:center">Updating live… (auto-advances in this demo)</div>`}
-  </div>`; };
-
-V.rate = () => `${hdr('How was your meal?','','htHome')}
+  ${i===5?`<button class="btn" onclick="go('rate')">Rate your meal</button>`:`<p class="mut" style="text-align:center">Live updates (sped up for the demo). Tip: open <b>Swiggy Ops</b> to see the matching.</p>`}</div>`;
+};
+V.rate = () => { const b = myBatch(); return `${hdr('How was your meal?','','')}
   <div class="pad">
-    <div class="card" style="text-align:center"><div style="font-size:44px">🍛</div><b>${cartItems().map(m=>m.n).join(', ')||'Your meal'}</b><div class="mut">by Lakshmi's Kitchen</div>
-      <div class="lbl">Rate the food</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=S.rating?'on':''}" onclick="S.rating=${n};render()">★</span>`).join('')}</div>
-      <div class="lbl">Rate the home chef</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=S.chefRating?'on':''}" onclick="S.chefRating=${n};render()">★</span>`).join('')}</div>
-    </div>
-    <div class="lbl">Quick feedback</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px">${['Tasted like home','Good portion','Hot & fresh','Less spicy please','Packaging'].map(x=>`<span class="tag or" style="font-size:12px;padding:6px 10px;cursor:pointer" onclick="this.classList.toggle('or')">${x}</span>`).join('')}</div>
-    <div class="lbl">Anything else?</div><textarea class="in" rows="3" placeholder="Tell Lakshmi what you loved…"></textarea>
+    <div class="card" style="text-align:center"><div style="font-size:44px">🍛</div><b>${items().map(m=>m.n).join(', ')}</b><div class="mut">by ${b?b.kitchen.name:"Lakshmi's Kitchen"}</div>
+      <div class="lbl">Food</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=S.rating?'on':''}" onclick="S.rating=${n};render()">★</span>`).join('')}</div>
+      <div class="lbl">Home chef</div><div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=S.chef?'on':''}" onclick="S.chef=${n};render()">★</span>`).join('')}</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${['Tasted like home','Not oily','Good portion','Hot & fresh','Packaging'].map(x=>`<span class="tag or" style="font-size:12px;padding:6px 10px;cursor:pointer" onclick="this.classList.toggle('or')">${x}</span>`).join('')}</div>
+    <div class="lbl">Anything else?</div><textarea class="in" rows="3" placeholder="Tell the chef what you loved…"></textarea>
+    <p class="mut" style="margin-top:8px">Ratings below 4.0 automatically pause a kitchen for review.</p>
   </div>
-  <div class="foot"><button class="btn" ${S.rating?'':'disabled'} onclick="go('complete')">Submit feedback</button></div>`;
-
-V.complete = () => { const t=cartTotal();
-  return `<div style="min-height:100%;background:#fff;padding:28px 16px;text-align:center">
-    <div style="font-size:64px">🙏</div><div style="font-weight:900;font-size:20px">Order complete</div><div class="mut">Thanks for supporting a local home chef!</div>
-    <div class="card" style="text-align:left;margin-top:18px;border:1px solid var(--line)">
-      <b>Order summary · #${S.orderId}</b><div class="hr"></div>
-      <div class="row"><span class="mut">Paid from wallet</span><b>${rs(t)}</b></div>
-      <div class="row" style="margin-top:6px"><span class="mut">Wallet balance</span><b>${rs(S.wallet)}</b></div>
-      <div class="row" style="margin-top:6px"><span class="mut">Reconciliation</span><span class="tag">✓ Matched</span></div>
-      <div class="row" style="margin-top:6px"><span class="mut">Chef payout</span><span class="tag">Settled to Lakshmi</span></div>
-      <div class="row" style="margin-top:6px"><span class="mut">Your rating</span><b>${'★'.repeat(S.rating)}</b></div>
+  <div class="foot"><button class="btn" ${S.rating?'':'disabled'} onclick="settle();go('complete')">Submit feedback</button></div>`; };
+function settle(){
+  if (S.settled) return; S.settled = true;
+  const o = S.myOrder, b = myBatch(), today = items().reduce((a,m)=>a+m.p,0);
+  led(b?b.kitchen.name:'Homemaker', 'Payout for today\'s meals (80%)', today*(1-COMM));
+  led('Swiggy', 'Commission (20%) + delivery fee', today*COMM + (S.deliv==='room'?DELIV_FEE*items().length:0));
+}
+V.complete = () => { const o = S.myOrder, today = items().reduce((a,m)=>a+m.p,0), b = myBatch();
+  return `<div style="min-height:100%;background:#fff;padding:26px 16px;text-align:center">
+    <div style="font-size:60px">🙏</div><div style="font-weight:900;font-size:20px">Thanks for eating local!</div><div class="mut">${days()>1?`4 more meals in your weekly plan`:'Order complete'}</div>
+    <div class="card" style="text-align:left;margin-top:16px;border:1px solid var(--line)">
+      <b>Reconciliation · today’s meal</b><div class="hr"></div>
+      <div class="row"><span class="mut">Meal value</span><b>${rs(today)}</b></div>
+      <div class="row" style="margin-top:6px"><span class="mut">→ ${b?b.kitchen.name:'Home chef'} (80%)</span><b class="pos">${rs(today*(1-COMM))}</b></div>
+      <div class="row" style="margin-top:6px"><span class="mut">→ Swiggy commission (20%)</span><b>${rs(today*COMM)}</b></div>
+      ${S.deliv==='room'?`<div class="row" style="margin-top:6px"><span class="mut">→ Delivery fee</span><b>${rs(DELIV_FEE*items().length)}</b></div>`:''}
+      <div class="hr"></div><div class="row"><span class="mut">Wallet balance</span><b>${rs(S.wallet)}</b></div>
+      <div class="row" style="margin-top:6px"><span class="mut">Status</span><span class="tag">✓ Matched & settled</span></div>
     </div>
-    <button class="btn" onclick="S.cart={};S.rating=0;S.chefRating=0;go('htHome')">Order again</button>
-    <button class="btn ghost" style="margin-top:8px" onclick="setMode('hm')">See the homemaker side →</button>
-  </div>`; };
+    <button class="btn" onclick="setMode('hm')">See the homemaker side →</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="setMode('ops')">See Swiggy Ops →</button></div>`; };
 
-/* ================= HOMEMAKER SCREENS ================= */
-const hmHdr = (t,s,b) => `<div class="hdr" style="background:var(--ink);color:#fff;border:0">${b?`<span class="back" onclick="go('${b}')">←</span>`:''}<div><div class="t">${t}</div>${s?`<div class="s" style="color:#bbb">${s}</div>`:''}</div></div>`;
-
-V.hmReg = () => `${hmHdr('Lunch Box Partner','Cook from home, earn every day')}
+/* ============ Homemaker ============ */
+V.hmReg = () => `${hdr('Lunch Box Partner','Cook from home, earn every day','', true)}
   <div class="pad">
-    <div class="card" style="text-align:center"><div style="font-size:44px">👩‍🍳</div><b>Become a home chef</b><div class="mut">Cook for students nearby. Swiggy handles delivery.</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:44px">👩‍🍳</div><b>Become a home chef</b><div class="mut">Cook for students nearby. Swiggy handles orders, delivery and payments.</div></div>
     <div class="lbl">Full name</div><input class="in" value="Lakshmi Ramesh">
-    <div class="lbl">Mobile number</div><input class="in" value="+91 98XXX XXX21">
+    <div class="lbl">Mobile</div><input class="in" value="+91 98XXX XXX21">
     <div class="lbl">Kitchen address</div><input class="in" value="12, 3rd Street, Saidapet, Chennai">
     <div class="lbl">Documents</div>
     <div class="card row" style="margin-bottom:6px"><span>🪪 Aadhaar</span><span class="tag">Uploaded</span></div>
-    <div class="card row"><span>📄 FSSAI registration</span><span class="tag">Uploaded</span></div>
+    <div class="card row" style="margin-bottom:6px"><span>📄 FSSAI registration</span><span class="tag">Uploaded</span></div>
+    <div class="card row"><span>📷 Kitchen photos (3)</span><span class="tag">Uploaded</span></div>
   </div>
-  <div class="foot"><button class="btn" style="background:var(--ink)" onclick="S.hmTrack=0;go('hmVerify')">Submit for verification</button></div>`;
-
-const VER = [['Documents received','Aadhaar & FSSAI'],['Kitchen hygiene check','Video call with Lunch Box team'],['Trial meal tasting','Sample thali reviewed'],['Approved','You can start listing meals']];
-V.hmVerify = () => `${hmHdr('Verification','Usually takes 24–48 hrs','hmReg')}
-  <div class="pad"><div class="card"><div class="steps">
-    ${VER.map((v,k)=>`<div class="step ${k<S.hmTrack?'done':k===S.hmTrack?'cur':'pend'}"><span class="dot"></span><h5>${v[0]}</h5><div class="mut">${v[1]}</div></div>`).join('')}
+  <div class="foot"><button class="btn dark" onclick="S.hmV=0;go('hmVerify')">Submit for verification</button></div>`;
+const VER = [['Documents received','Aadhaar, FSSAI, kitchen photos'],['Hygiene check','Video call with the Lunch Box team'],['Trial meal tasting','Sample thali reviewed'],['Approved','You can list meals']];
+V.hmVerify = () => `${hdr('Verification','Usually 24–48 hrs','hmReg',true)}
+  <div class="pad"><div class="card"><div class="steps">${VER.map((v,k)=>`<div class="step ${k<S.hmV?'done':k===S.hmV?'cur':'pend'}"><span class="dot"></span><h5>${v[0]}</h5><div class="mut">${v[1]}</div></div>`).join('')}</div></div>
+  ${S.hmV>=3?`<button class="btn green" onclick="go('hmMenu')">🎉 Approved · set up my kitchen</button>`:`<p class="mut" style="text-align:center">Checking… (sped up for the demo)</p>`}</div>`;
+V.hmMenu = () => `${hdr("Lakshmi's Kitchen",'What students will see','hmVerify',true)}
+  <div class="pad">
+    <div class="card"><div class="row"><div><b>Lakshmi's Kitchen</b><div class="mut">South Indian · Saidapet · 1.2 km from Anna Univ.</div></div><span class="tag">Verified</span></div>
+      <div class="photos" style="margin-top:10px"><div>🍳</div><div>🧼</div><div>🥘</div></div>
+      <div style="margin-top:8px"><span class="tag">FSSAI ✓</span><span class="tag">Hygiene ✓</span><span class="tag or">Trial meal ✓</span></div></div>
+    <div class="row" style="margin:6px 0 10px"><b>Dishes I can cook</b><span class="mut">${S.myMenu.length} listed</span></div>
+    ${S.myMenu.map(m=>`<div class="meal" style="padding:10px;align-items:center"><div class="img" style="width:48px;height:48px;font-size:24px;background:var(--orl)">${m.e}</div><div style="flex:1"><h4>${m.n}</h4><div class="mut">From Lunch Box menu</div></div><span class="tag">Live</span></div>`).join('')}
+    <div class="card"><div class="lbl" style="margin-top:0">Add a dish</div><div style="display:flex;gap:8px"><input class="in" id="nm" placeholder="e.g. Lemon Rice + Vada"><button class="btn sm dark" onclick="const v=$('nm').value.trim();if(!v){toast('Enter a dish');return}S.myMenu.push({n:v,e:'🥘'});render()">Add</button></div></div>
+  </div>
+  <div class="foot"><button class="btn dark" onclick="go('hmCap')">Next: cooking capacity</button></div>`;
+V.hmCap = () => `${hdr('Cooking capacity','Tomorrow · lunch','hmMenu',true)}
+  <div class="pad">
+    <div class="card" style="background:var(--orl);box-shadow:none"><b>How many meals can you cook tomorrow?</b><div class="mut">Swiggy only sends batches within your capacity.</div></div>
+    <div class="card row"><div><b>☀️ Lunch</b><div class="mut">Pickup around 12:15 PM</div></div><div class="stepper"><button onclick="S.capL=Math.max(5,S.capL-5);render()">−</button><b>${S.capL}</b><button onclick="S.capL=Math.min(40,S.capL+5);render()">+</button></div></div>
+    <div class="card row"><span class="mut">Est. earnings at ₹72 a meal</span><b class="pos">${rs(S.capL*72)}</b></div>
+  </div>
+  <div class="foot"><button class="btn dark" onclick="toast('Capacity saved · Swiggy will match at 11 AM');setTimeout(()=>{runMatching();go('hmBatch')},1000)">Save capacity</button></div>`;
+V.hmBatch = () => { const b = hmBatch();
+  if (!b) return `${hdr('No batch today','','hmCap',true)}<div class="pad"><div class="card">No campus needed your kitchen this time. Try raising capacity.</div></div>`;
+  const pay = Math.round(b.meals*90*(1-COMM));
+  return `${hdr('New batch request','Matched by Swiggy at 11:00 AM','hmCap',true)}
+  <div class="pad"><div class="card" style="border:2px solid var(--or)">
+    <span class="tag or">⏱ Respond in 09:52</span>
+    <div class="big" style="margin-top:8px">${b.meals} meals</div><div class="mut">for ${b.campus.name} · ${b.km} km away</div>
+    <div class="hr"></div>
+    <div class="row"><span>🍛 Amma's Veg Thali</span><b>× ${b.meals-4}</b></div>
+    <div class="row" style="margin-top:4px"><span>🍚 Curd Rice Combo</span><b>× 4</b></div>
+    <div class="hr"></div>
+    <div class="row"><span class="mut">Swiggy rider pickup</span><b>${b.pickup}</b></div>
+    <div class="row" style="margin-top:4px"><span class="mut">You earn (approx.)</span><b class="pos">${rs(pay)}</b></div>
   </div></div>
-  ${S.hmTrack>=3?`<button class="btn green" onclick="go('hmMenu')">🎉 Approved — set up my kitchen</button>`:`<div class="mut" style="text-align:center">Checking… (auto-advances in this demo)</div>`}</div>`;
-
-V.hmMenu = () => `${hmHdr("Lakshmi's Kitchen",'Profile & menu','hmVerify')}
+  <div class="foot" style="display:flex;gap:8px"><button class="btn ghost" style="border-color:var(--line);color:var(--mut)" onclick="toast('Passed to the next nearest kitchen')">Decline</button><button class="btn green" onclick="S.prep=0;go('hmPrep')">Accept batch</button></div>`; };
+const PREP = [['Start cooking','🔥'],['Packed & labelled','📦'],['Handed to Swiggy rider','🛵']];
+V.hmPrep = () => { const b = hmBatch(); return `${hdr("Today's batch",(b?b.meals:20)+' meals · pickup '+(b?b.pickup:'12:15 PM'),'hmBatch',true)}
+  <div class="pad"><div class="card"><div class="steps">${PREP.map((p,k)=>`<div class="step ${k<S.prep?'done':k===S.prep?'cur':'pend'}"><span class="dot"></span><h5>${p[1]} ${p[0]}</h5></div>`).join('')}</div></div>
+  <div class="card"><b>Packing checklist</b><div class="mut" style="line-height:1.9;margin-top:4px">☑ Sealed containers<br>☑ Order sticker on each box<br>☑ Veg / non-veg labels</div></div></div>
+  <div class="foot">${S.prep<3?`<button class="btn dark" onclick="S.prep++;render();if(S.prep===3)toast('🛵 Rider picked up batch ${b?b.id:''}')">Mark: ${PREP[S.prep][0]}</button>`:`<button class="btn green" onclick="go('hmPay')">View earnings →</button>`}</div>`; };
+V.hmPay = () => { const b = hmBatch(), m = b?b.meals:20, gross = m*90, pay = gross*(1-COMM);
+  return `${hdr('Earnings','Settlement','hmPrep',true)}
   <div class="pad">
-    <div class="card row"><div style="display:flex;gap:10px;align-items:center"><div style="width:48px;height:48px;border-radius:50%;background:var(--or2);display:flex;align-items:center;justify-content:center;font-size:24px">👩‍🍳</div><div><b>Lakshmi's Kitchen</b><div class="mut">South Indian · Veg · Saidapet</div></div></div><span class="tag">Verified</span></div>
-    <div class="row" style="margin:6px 0 10px"><b>Your meals</b><span class="mut">${S.meals.length} listed</span></div>
-    ${S.meals.map(m=>`<div class="meal" style="padding:10px"><div class="img" style="width:52px;height:52px;font-size:26px;background:var(--or2)">${m.e}</div><div style="flex:1"><h4>${m.n}</h4><div class="mut">${rs(m.p)} per meal</div></div><span class="tag">Live</span></div>`).join('')}
-    <div class="card"><div class="lbl" style="margin-top:0">Add a meal</div>
-      <input class="in" id="nm" placeholder="e.g. Lemon Rice + Vada">
-      <div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="np" placeholder="Price ₹" style="flex:1"><button class="btn" style="width:auto;padding:0 18px;background:var(--ink)" onclick="addMeal()">Add</button></div>
-    </div>
-  </div>
-  <div class="foot"><button class="btn" style="background:var(--ink)" onclick="go('hmCap')">Next: set cooking capacity</button></div>`;
-function addMeal(){ const n=$('nm').value.trim(), p=parseInt($('np').value)||79; if(!n){toast('Enter a meal name');return;} S.meals.push({n,p,e:'🥘'}); render(); toast('✅ '+n+' listed'); }
-
-V.hmCap = () => `${hmHdr('Cooking capacity','Tomorrow · Tue, 22 Dec','hmMenu')}
-  <div class="pad">
-    <div class="card" style="background:var(--or2);box-shadow:none"><b>How many meals can you cook?</b><div class="mut">We only send batches within your capacity.</div></div>
-    ${[['☀️ Lunch','capL','Pickup 12:15 PM'],['🌙 Dinner','capD','Pickup 7:30 PM']].map(([l,k,s])=>`<div class="card row"><div><b>${l}</b><div class="mut">${s}</div></div><div class="stepper"><button onclick="S.${k}=Math.max(0,S.${k}-5);render()">−</button><b>${S[k]}</b><button onclick="S.${k}+=5;render()">+</button></div></div>`).join('')}
-    <div class="card row"><span class="mut">Est. earnings tomorrow</span><b style="color:var(--gr)">${rs(Math.round((S.capL+S.capD)*89*0.8))}</b></div>
-  </div>
-  <div class="foot"><button class="btn" style="background:var(--ink)" onclick="toast('Capacity saved. Matching orders…');setTimeout(()=>{S.batch={n:Math.min(S.capL,18)};go('hmBatch')},1200)">Save capacity</button></div>`;
-
-V.hmBatch = () => `${hmHdr('New batch request','Matched from student orders','hmCap')}
-  <div class="pad">
-    <div class="card" style="border:2px solid var(--or)">
-      <span class="tag or">⏱ Respond in 09:52</span>
-      <div class="big" style="margin-top:8px">${S.batch?S.batch.n:18} meals</div>
-      <div class="mut">Lunch · Tue, 22 Dec · for Anna University students</div>
-      <div class="hr"></div>
-      <div class="row"><span>🍛 Veg Thali</span><b>× ${(S.batch?S.batch.n:18)-4}</b></div>
-      <div class="row" style="margin-top:4px"><span>🍚 Curd Rice + Poriyal</span><b>× 4</b></div>
-      <div class="hr"></div>
-      <div class="row"><span class="mut">Swiggy pickup</span><b>12:15 PM</b></div>
-      <div class="row" style="margin-top:4px"><span class="mut">You earn</span><b style="color:var(--gr)">${rs(((S.batch?S.batch.n:18)-4)*71+4*55)}</b></div>
-    </div>
-  </div>
-  <div class="foot" style="display:flex;gap:8px"><button class="btn ghost" style="border-color:var(--line);color:var(--mut)" onclick="toast('Batch passed to next chef')">Decline</button><button class="btn green" onclick="S.prep=0;go('hmPrep')">Accept batch</button></div>`;
-
-const PREP=[['Start cooking','🔥'],['Meals packed & labelled','📦'],['Handed to Swiggy partner','🛵']];
-V.hmPrep = () => `${hmHdr('Today\'s batch',(S.batch?S.batch.n:18)+' meals · pickup 12:15 PM','hmBatch')}
-  <div class="pad">
-    <div class="card"><div class="steps">
-      ${PREP.map((p,k)=>`<div class="step ${k<S.prep?'done':k===S.prep?'cur':'pend'}"><span class="dot"></span><h5>${p[1]} ${p[0]}</h5></div>`).join('')}
-    </div></div>
-    <div class="card"><b>Packing checklist</b><div class="mut" style="line-height:1.9;margin-top:4px">☑ Sealed containers<br>☑ Order stickers on each box<br>☑ Veg / non-veg labels</div></div>
-  </div>
-  <div class="foot">${S.prep<3?`<button class="btn" style="background:var(--ink)" onclick="S.prep++;render();if(S.prep===3)toast('🛵 Ravi picked up your batch')">Mark: ${PREP[S.prep][0]}</button>`:`<button class="btn green" onclick="go('hmPay')">View earnings</button>`}</div>`;
-
-V.hmPay = () => { const n=S.batch?S.batch.n:18, e=(n-4)*71+4*55;
-  return `${hmHdr('Earnings','Homemaker settlement','hmPrep')}
-  <div class="pad">
-    <div class="card" style="background:var(--ink);color:#fff"><div style="opacity:.7;font-size:12px">Today's earnings</div><div class="big">${rs(e)}</div><div style="font-size:12px;opacity:.8">${n} meals delivered · avg rating ★ 4.7</div></div>
+    <div class="card" style="background:var(--ink);color:#fff"><div style="opacity:.7;font-size:12px">Today’s payout</div><div class="big">${rs(pay)}</div><div style="font-size:12px;opacity:.8">${m} meals for ${b?b.campus.name:'campus'} · ★ 4.7</div></div>
     <div class="card">
-      <div class="row"><span class="mut">Meal value</span><b>${rs(Math.round(e/0.8))}</b></div>
-      <div class="row" style="margin-top:6px"><span class="mut">Platform & delivery fee (20%)</span><b>− ${rs(Math.round(e/0.8)-e)}</b></div>
-      <div class="hr"></div><div class="row"><b>Payout</b><b style="color:var(--gr)">${rs(e)}</b></div>
-      <div class="mut" style="margin-top:8px">💸 Settles to bank ••4421 tomorrow, 10 AM</div>
+      <div class="row"><span class="mut">Meal value (${m} × ₹90)</span><b>${rs(gross)}</b></div>
+      <div class="row" style="margin-top:6px"><span class="mut">Swiggy commission (20%)</span><b>− ${rs(gross*COMM)}</b></div>
+      <div class="hr"></div><div class="row"><b>Payout</b><b class="pos">${rs(pay)}</b></div>
+      <div class="mut" style="margin-top:6px">Ingredient cost ≈ ₹45 a meal → you keep ≈ ${rs(m*27)} today</div>
+      <div class="mut" style="margin-top:6px">💸 Settles to bank ••4421 tomorrow, 10 AM</div>
     </div>
-    <div class="card"><b>Recent feedback</b><div class="mut" style="margin-top:6px">★★★★★ "Tasted exactly like home!" — Dharaneesh</div></div>
-    <button class="btn ghost" onclick="setMode('stu')">← Back to student side</button>
+    <button class="btn ghost" onclick="setMode('ops')">See Swiggy Ops →</button>
   </div>`; };
 
-function render(){
-  $('screen').innerHTML = V[S.scr]();
-  renderFlow();
-  if(S.scr==='track' && S.track<5){ timer=setInterval(()=>{ S.track++; $('screen').innerHTML=V.track(); renderFlow(); if(S.track>=5) clearInterval(timer); },1800); }
-  if(S.scr==='hmVerify' && S.hmTrack<3){ timer=setInterval(()=>{ S.hmTrack++; $('screen').innerHTML=V.hmVerify(); if(S.hmTrack>=3) clearInterval(timer); },1300); }
+/* ============ Ops dashboard ============ */
+function opsView(){
+  const tot = Object.values(S.demand).reduce((a,b)=>a+b,0);
+  const assigned = S.batches.reduce((s,b)=>s+b.meals,0);
+  const max = Math.max(...Object.values(S.demand), 40);
+  const cap = KITCHENS.reduce((s,k)=>s+(k.id==='k1'?S.capL:k.cap),0);
+  const used = Object.fromEntries(KITCHENS.map(k=>[k.id,0])); S.batches.forEach(b=>used[b.kitchen.id]+=b.meals);
+  const meals = S.cutoff ? assigned : tot, avgP = 92;
+  const swiggy = meals*(avgP*COMM + DELIV_FEE - RIDER_COST - 3 - 2), payout = meals*avgP*(1-COMM);
+  return `<div class="ops">
+  <div class="opsh"><div><b>Swiggy Ops · Lunch Box Chennai</b><br><span>Tomorrow's lunch · 4 campuses · 6 kitchens</span></div><div style="text-align:right"><span>${S.cutoff?'Cut-off closed':'Cut-off at 11:00 AM'}</span><div class="clock">${S.clock}</div></div></div>
+  <div class="obody">
+    <div class="kpis">
+      <div class="kpi"><b>${tot}</b><span>Meals pre-ordered</span></div>
+      <div class="kpi"><b>${cap}</b><span>Kitchen capacity</span></div>
+      <div class="kpi"><b>${S.cutoff?S.batches.length:'—'}</b><span>Batches = rider trips</span></div>
+      <div class="kpi"><b>${S.cutoff?(assigned/S.batches.length).toFixed(1):'—'}</b><span>Meals per rider trip</span></div>
+    </div>
+    <div class="grid2">
+      <div class="box"><h4>1 · Live demand by campus ${!S.cutoff?`<button class="btn sm ghost" onclick="simOrders()">+ Simulate orders</button>`:''}</h4>
+        ${CAMPUSES.map(c=>`<div class="bar"><span>${c.name}</span><div class="tr"><div class="fl" style="width:${S.demand[c.id]/max*100}%"></div></div><b>${S.demand[c.id]}</b></div>`).join('')}
+        ${S.myOrder?`<p class="note">Includes Dharaneesh’s order #${S.orderId} (Anna University).</p>`:`<p class="note">Place an order in the student app to see it land here.</p>`}
+        ${!S.cutoff?`<button class="btn" style="margin-top:10px" onclick="runMatching();render()">Close cut-off & run matching</button>`:''}
+      </div>
+      <div class="box"><h4>2 · Kitchen capacity used</h4>
+        ${KITCHENS.map(k=>{const c=k.id==='k1'?S.capL:k.cap;return `<div class="kc"><span>${k.name} <span class="mut">· ${k.area}</span></span><div class="bar" style="margin:0;display:block"><div class="tr"><div class="fl" style="width:${used[k.id]/c*100}%;background:${k.id==='k1'?'var(--ink)':'var(--or)'}"></div></div></div><b style="text-align:right">${used[k.id]}/${c}</b></div>`}).join('')}
+        <p class="note">Rule: each campus’s orders go to the nearest kitchen with spare capacity, in batches of up to 20 meals for one rider.</p>
+      </div>
+    </div>
+    <div class="box"><h4>3 · Batches matched to kitchens & riders <span class="mut">${S.cutoff?`${assigned} meals assigned${S.unassigned?` · ${S.unassigned} to backup kitchens`:' · 0 unassigned'}`:'Runs at cut-off'}</span></h4>
+      ${S.cutoff?S.batches.map(b=>`<div class="batch"><span class="id">${b.id}</span><span><b>${b.campus.name}</b> ← ${b.kitchen.name} · ${b.km} km</span><span><b>${b.meals}</b> meals · pickup ${b.pickup}</span></div>`).join(''):'<p class="note">No batches yet. Close the cut-off to match orders to kitchens.</p>'}
+    </div>
+    <div class="grid2">
+      <div class="box"><h4>4 · Today’s economics ${S.cutoff?'':'<span class="mut">projected</span>'}</h4>
+        <div class="row" style="font-size:13px;margin-bottom:6px"><span>Meals × avg ₹${avgP}</span><b>${rs(meals*avgP)}</b></div>
+        <div class="row" style="font-size:13px;margin-bottom:6px"><span>Homemaker payouts (80%)</span><b class="pos">${rs(payout)}</b></div>
+        <div class="row" style="font-size:13px;margin-bottom:6px"><span>Swiggy contribution (≈₹11/meal)</span><b>${rs(swiggy)}</b></div>
+        <p class="note">Per meal: +20% commission +₹10 delivery fee −₹12 batched rider −₹3 wallet bonus −₹2 payments & support.</p>
+      </div>
+      <div class="box"><h4>5 · Wallet & settlement ledger</h4>
+        <div class="led">${S.ledger.length?S.ledger.map(l=>`<div class="row"><span><b>${l.who}</b> · ${l.desc}</span><span class="${l.amt>0?'pos':l.amt<0?'neg':''}">${l.amt?(l.amt>0?'+':'−')+rs(Math.abs(l.amt)):''}</span></div>`).join(''):'<p class="note">Recharge, payment and payout entries appear here as the demo runs.</p>'}</div>
+      </div>
+    </div>
+  </div></div>`;
 }
-render();
+function simOrders(){ CAMPUSES.forEach(c => S.demand[c.id] += Math.floor(Math.random()*4)+1); render(); }
+
+/* ============ Render ============ */
+function renderFlow(){
+  const f = FLOWS[S.mode];
+  $('flowTitle').textContent = {stu:'Student journey',hm:'Homemaker journey',ops:'Swiggy Ops'}[S.mode];
+  const cur = ALIAS[S.scr] || S.scr, idx = f.findIndex(x=>x[0]===cur);
+  $('flow').innerHTML = f.map((x,i)=>`<li class="${i<idx?'done':i===idx?'cur':''}" onclick="jump('${x[0]}')"><span class="d"></span>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</li>`).join('');
+}
+function render(){
+  if (S.mode==='ops') { $('stage').innerHTML = opsView(); }
+  else {
+    if (!$('screen')) $('stage').innerHTML = `<div class="phone"><div class="status"><span>9:41</span><span>📶 🔋</span></div><div class="screen" id="screen"></div></div>`;
+    $('screen').innerHTML = V[S.scr]();
+  }
+  renderFlow();
+  if (S.scr==='track' && S.track<5) timer = setInterval(()=>{ S.track++; if (S.track===2 && !S.cutoff) runMatching(); $('screen').innerHTML = V.track(); renderFlow(); if (S.track>=5) clearInterval(timer); }, 1700);
+  if (S.scr==='hmVerify' && S.hmV<3) timer = setInterval(()=>{ S.hmV++; $('screen').innerHTML = V.hmVerify(); if (S.hmV>=3) clearInterval(timer); }, 1200);
+}
+const _setMode = setMode;
+setMode = function(m){ if (m==='ops' || S.mode==='ops') $('stage').innerHTML=''; _setMode(m); };
+setMode('stu');
 </script>
 </body>
 </html>
